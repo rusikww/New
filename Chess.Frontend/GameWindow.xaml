@@ -4,8 +4,21 @@
         Title="Шахматная партия" Width="650" Height="700"
         MinWidth="360" MinHeight="420" WindowStartupLocation="CenterScreen">
     <Grid Margin="16">
-        <Viewbox Stretch="Uniform">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="TurnText" FontSize="20" FontWeight="Bold"
+                   HorizontalAlignment="Center" Margin="0,0,0,12"/>
+        <Viewbox Grid.Row="1" Stretch="Uniform">
             <Grid x:Name="BoardGrid" Width="504" Height="504"/>
         </Viewbox>
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,12,0,0">
+            <Button Content="Новая игра" Width="110" Height="36" Margin="4" Click="NewGame_Click"/>
+            <Button x:Name="DrawButton" Content="Предложить ничью" Width="160" Height="36"
+                    Margin="4" Click="Draw_Click"/>
+            <Button Content="В меню" Width="110" Height="36" Margin="4" Click="Menu_Click"/>
+        </WrapPanel>
     </Grid>
 </Window>
