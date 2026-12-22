@@ -7,11 +7,14 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <TextBlock x:Name="TurnText" FontSize="20" FontWeight="Bold"
                    HorizontalAlignment="Center" Margin="0,0,0,12"/>
         <Viewbox Grid.Row="1" Stretch="Uniform">
             <Grid x:Name="BoardGrid" Width="504" Height="504"/>
         </Viewbox>
+        <Button x:Name="DrawButton" Grid.Row="2" Content="Предложить ничью" Width="180" Height="36"
+                HorizontalAlignment="Center" Margin="0,12,0,0" Click="Draw_Click"/>
     </Grid>
 </Window>
