@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Chess.Frontend/NativeChess.cs" Link="NativeChess.cs" />
+    <None Include="../Chess.Frontend/bin/x64/$(Configuration)/net10.0-windows/Chess.Backend.dll" Link="Chess.Backend.dll" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>
