@@ -85,8 +85,15 @@ namespace Chess.Frontend
             string player = NativeChess.GetTurn() == 1 ? "белых" : "чёрных";
             if (status == 2)
                 TurnText.Text = NativeChess.GetTurn() == 1 ? "Мат. Победили чёрные!" : "Мат. Победили белые!";
+            else if (status == 3)
+                TurnText.Text = "Ничья: пат";
+            else if (status == 4)
+                TurnText.Text = "Ничья: недостаточно фигур";
+            else if (status == 5)
+                TurnText.Text = "Ничья по соглашению";
             else
                 TurnText.Text = (status == 1 ? "Шах! Ход " : "Ход ") + player;
+            DrawButton.IsEnabled = status < 2;
             for (int row = 0; row < 8; row++)
             {
                 for (int column = 0; column < 8; column++)
@@ -154,9 +161,38 @@ namespace Chess.Frontend
             return choice;
         }
 
+        private void NewGame_Click(object sender, RoutedEventArgs e)
+        {
+            NativeChess.ResetGame();
+            selectedRow = -1;
+            selectedColumn = -1;
+            RefreshBoard();
+        }
+
+        private void Menu_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void Draw_Click(object sender, RoutedEventArgs e)
+        {
+            if (NativeChess.OfferDraw() == 0)
+                return;
+            string opponent = NativeChess.GetTurn() == 1 ? "Чёрные" : "Белые";
+            bool accept = MessageBox.Show(this, opponent + ", принять ничью?",
+                "Предложение ничьей", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
+            NativeChess.RespondToDraw(accept ? 1 : 0);
+            if (accept)
+            {
+                selectedRow = -1;
+                selectedColumn = -1;
+            }
+            RefreshBoard();
+        }
+
         private void Cell_Click(object sender, RoutedEventArgs e)
         {
-            if (NativeChess.GetGameStatus() == 2)
+            if (NativeChess.GetGameStatus() >= 2)
                 return;
             int index = (int)((Button)sender).Tag;
             int row = index / 8;

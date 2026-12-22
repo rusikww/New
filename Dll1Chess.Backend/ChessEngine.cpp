@@ -16,6 +16,8 @@ struct Position
     bool castle[2][2]; // [color][0 = long, 1 = short]
     int enPassantRow;
     int enPassantColumn;
+    bool drawOffered;
+    bool agreedDraw;
 };
 
 static Position game = {};
@@ -259,17 +261,76 @@ static bool HasLegalMoves(const Position& position)
     return false;
 }
 
-// 0 = normal game, 1 = check, 2 = checkmate.
+// Dead positions covered here: kings only, king with a single minor piece,
+// or only bishops, all on squares of the same color.
+static bool InsufficientMaterial(const Position& position)
+{
+    int minorCount = 0;
+    int knights = 0;
+    int bishopColor = -1;
+    bool bishopsSameColor = true;
+
+    for (int row = 0; row < 8; row++)
+    {
+        for (int column = 0; column < 8; column++)
+        {
+            int piece = std::abs(position.board[row][column]);
+            if (piece == Pawn || piece == Rook || piece == Queen)
+                return false;
+            if (piece == Knight)
+            {
+                knights++;
+                minorCount++;
+            }
+            if (piece == Bishop)
+            {
+                minorCount++;
+                int color = (row + column) % 2;
+                if (bishopColor == -1)
+                    bishopColor = color;
+                else if (bishopColor != color)
+                    bishopsSameColor = false;
+            }
+        }
+    }
+    return minorCount <= 1 || (knights == 0 && bishopsSameColor);
+}
+
+// 0 = normal, 1 = check, 2 = checkmate, 3 = stalemate,
+// 4 = insufficient material, 5 = draw by agreement.
 CHESS_API int GetGameStatus()
 {
-    if (!InCheck(game, game.turn))
+    if (game.agreedDraw)
+        return 5;
+    bool check = InCheck(game, game.turn);
+    if (!HasLegalMoves(game))
+        return check ? 2 : 3;
+    if (InsufficientMaterial(game))
+        return 4;
+    return check ? 1 : 0;
+}
+
+CHESS_API int OfferDraw()
+{
+    if (GetGameStatus() >= 2 || game.drawOffered)
         return 0;
-    return HasLegalMoves(game) ? 1 : 2;
+    game.drawOffered = true;
+    return 1;
+}
+
+CHESS_API int RespondToDraw(int accepted)
+{
+    if (!game.drawOffered)
+        return 0;
+    game.drawOffered = false;
+    if (accepted != 0)
+        game.agreedDraw = true;
+    return 1;
 }
 
 CHESS_API int CanMovePiece(int r1, int c1, int r2, int c2)
 {
-    return LegalMove(game, r1, c1, r2, c2) ? 1 : 0;
+    return GetGameStatus() < 2 && LegalMove(game, r1, c1, r2, c2) ? 1 : 0;
 }
 
 CHESS_API int NeedsPromotion(int r1, int c1, int r2, int c2)
@@ -286,6 +347,7 @@ CHESS_API int MovePieceWithPromotion(int r1, int c1, int r2, int c2, int promoti
         promotion != Queen && promotion != Rook && promotion != Bishop && promotion != Knight)
         return 0;
     ApplyMove(game, r1, c1, r2, c2, promotion);
+    game.drawOffered = false;
     game.turn = -game.turn;
     return 1;
 }
