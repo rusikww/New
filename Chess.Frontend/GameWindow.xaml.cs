@@ -108,6 +108,52 @@ namespace Chess.Frontend
             return piece >= 0 ? white[piece] : black[-piece];
         }
 
+        private bool TryMove(int row, int column)
+        {
+            if (NativeChess.NeedsPromotion(selectedRow, selectedColumn, row, column) == 0)
+                return NativeChess.MovePiece(selectedRow, selectedColumn, row, column) == 1;
+
+            int promotion = ChoosePromotion();
+            if (promotion == 0)
+                return false;
+            return NativeChess.MovePieceWithPromotion(selectedRow, selectedColumn, row, column, promotion) == 1;
+        }
+
+        private int ChoosePromotion()
+        {
+            int choice = 0;
+            Window dialog = new Window
+            {
+                Title = "Превращение пешки",
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                ResizeMode = ResizeMode.NoResize,
+                ShowInTaskbar = false
+            };
+            StackPanel panel = new StackPanel { Margin = new Thickness(16) };
+            string[] names = { "Ферзь", "Ладья", "Слон", "Конь" };
+            int[] pieces = { 5, 4, 3, 2 };
+            for (int i = 0; i < names.Length; i++)
+            {
+                int value = pieces[i];
+                Button button = new Button
+                {
+                    Content = names[i], Width = 170, Height = 36,
+                    Margin = new Thickness(0, 4, 0, 4)
+                };
+                button.Click += (sender, e) =>
+                {
+                    choice = value;
+                    dialog.DialogResult = true;
+                };
+                panel.Children.Add(button);
+            }
+            dialog.Content = panel;
+            dialog.ShowDialog();
+            return choice;
+        }
+
         private void Cell_Click(object sender, RoutedEventArgs e)
         {
             if (NativeChess.GetGameStatus() == 2)
@@ -125,7 +171,7 @@ namespace Chess.Frontend
                     selectedRow = -1;
                     selectedColumn = -1;
                 }
-                else if (NativeChess.MovePiece(selectedRow, selectedColumn, row, column) == 1)
+                else if (TryMove(row, column))
                 {
                     selectedRow = -1;
                     selectedColumn = -1;
