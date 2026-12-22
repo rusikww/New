@@ -161,6 +161,19 @@ namespace Chess.Frontend
             return choice;
         }
 
+        private void NewGame_Click(object sender, RoutedEventArgs e)
+        {
+            NativeChess.ResetGame();
+            selectedRow = -1;
+            selectedColumn = -1;
+            RefreshBoard();
+        }
+
+        private void Menu_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
         private void Draw_Click(object sender, RoutedEventArgs e)
         {
             if (NativeChess.OfferDraw() == 0)
