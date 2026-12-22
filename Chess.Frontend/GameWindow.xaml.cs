@@ -1,12 +1,102 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Chess.Frontend
 {
     public partial class GameWindow : Window
     {
+        private readonly Button[,] cells = new Button[8, 8];
+        private int selectedRow = -1;
+        private int selectedColumn = -1;
+
         public GameWindow()
         {
             InitializeComponent();
+            CreateBoard();
+        }
+
+        private void CreateBoard()
+        {
+            BoardGrid.RowDefinitions.Clear();
+            BoardGrid.ColumnDefinitions.Clear();
+            BoardGrid.Children.Clear();
+
+            for (int i = 0; i < 8; i++)
+                BoardGrid.RowDefinitions.Add(new RowDefinition());
+            BoardGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(24) });
+            BoardGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
+            for (int i = 0; i < 8; i++)
+                BoardGrid.ColumnDefinitions.Add(new ColumnDefinition());
+
+            for (int i = 0; i < 8; i++)
+            {
+                AddLabel((8 - i).ToString(), i, 0);
+                AddLabel(((char)('A' + i)).ToString(), 8, i + 1);
+            }
+
+            for (int row = 0; row < 8; row++)
+            {
+                for (int column = 0; column < 8; column++)
+                {
+                    Button cell = new Button();
+                    cell.BorderThickness = new Thickness(0);
+                    cell.FontSize = 36;
+                    cell.FontFamily = new FontFamily("Segoe UI Symbol");
+                    cell.Padding = new Thickness(0);
+                    // A plain template keeps the square color even on mouse hover.
+                    ControlTemplate template = new ControlTemplate(typeof(Button));
+                    FrameworkElementFactory border = new FrameworkElementFactory(typeof(Border));
+                    border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+                    FrameworkElementFactory presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+                    presenter.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
+                    presenter.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+                    border.AppendChild(presenter);
+                    template.VisualTree = border;
+                    cell.Template = template;
+                    cell.Tag = row * 8 + column;
+                    cell.Click += Cell_Click;
+                    Grid.SetRow(cell, row);
+                    Grid.SetColumn(cell, column + 1);
+                    cells[row, column] = cell;
+                    BoardGrid.Children.Add(cell);
+                }
+            }
+            RefreshBoard();
+        }
+
+        private void AddLabel(string text, int row, int column)
+        {
+            TextBlock label = new TextBlock
+            {
+                Text = text,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetRow(label, row);
+            Grid.SetColumn(label, column);
+            BoardGrid.Children.Add(label);
+        }
+
+        private void RefreshBoard()
+        {
+            for (int row = 0; row < 8; row++)
+            {
+                for (int column = 0; column < 8; column++)
+                {
+                    bool selected = row == selectedRow && column == selectedColumn;
+                    cells[row, column].Background = selected ? Brushes.Gold :
+                        (row + column) % 2 == 0 ? Brushes.Bisque : Brushes.Sienna;
+                }
+            }
+        }
+
+        private void Cell_Click(object sender, RoutedEventArgs e)
+        {
+            int index = (int)((Button)sender).Tag;
+            selectedRow = index / 8;
+            selectedColumn = index % 8;
+            RefreshBoard();
         }
     }
 }
