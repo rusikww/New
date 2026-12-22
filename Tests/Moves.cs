@@ -96,9 +96,10 @@ partial class Tests
         TryMove("Пустой источник", "", "a3a4", false);
         TryMove("Нулевая длина", "", "a2a2", false);
         TryMove("За правый край", "", "h2i3", false);
-        TryMove("За левый край", "", "a2`3", false);
+        TryMove("За левый край", "", "a2\u00603", false);
         TryMove("Источник за доской", "", "a9a8", false);
         TryMove("За нижний край", "", "a2a0", false);
+        Rules();
         Environment.ExitCode = failures == 0 ? 0 : 1;
     }
 }
