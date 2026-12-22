@@ -14,7 +14,11 @@
         <Viewbox Grid.Row="1" Stretch="Uniform">
             <Grid x:Name="BoardGrid" Width="504" Height="504"/>
         </Viewbox>
-        <Button x:Name="DrawButton" Grid.Row="2" Content="Предложить ничью" Width="180" Height="36"
-                HorizontalAlignment="Center" Margin="0,12,0,0" Click="Draw_Click"/>
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,12,0,0">
+            <Button Content="Новая игра" Width="110" Height="36" Margin="4" Click="NewGame_Click"/>
+            <Button x:Name="DrawButton" Content="Предложить ничью" Width="160" Height="36"
+                    Margin="4" Click="Draw_Click"/>
+            <Button Content="В меню" Width="110" Height="36" Margin="4" Click="Menu_Click"/>
+        </WrapPanel>
     </Grid>
 </Window>
