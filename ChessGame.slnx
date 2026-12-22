@@ -4,6 +4,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Chess.Frontend/Chess.Frontend.csproj" />
+  <Project Path="Chess.Frontend/Chess.Frontend.csproj">
+    <BuildDependency Project="Dll1Chess.Backend/Dll1Chess.Backend.vcxproj" />
+  </Project>
   <Project Path="Dll1Chess.Backend/Dll1Chess.Backend.vcxproj" Id="78fbcc6a-4ade-4354-8bd3-a7bd75b3f700" />
 </Solution>
