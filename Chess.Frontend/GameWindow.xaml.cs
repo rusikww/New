@@ -81,7 +81,12 @@ namespace Chess.Frontend
 
         private void RefreshBoard()
         {
-            TurnText.Text = NativeChess.GetTurn() == 1 ? "Ход белых" : "Ход чёрных";
+            int status = NativeChess.GetGameStatus();
+            string player = NativeChess.GetTurn() == 1 ? "белых" : "чёрных";
+            if (status == 2)
+                TurnText.Text = NativeChess.GetTurn() == 1 ? "Мат. Победили чёрные!" : "Мат. Победили белые!";
+            else
+                TurnText.Text = (status == 1 ? "Шах! Ход " : "Ход ") + player;
             for (int row = 0; row < 8; row++)
             {
                 for (int column = 0; column < 8; column++)
@@ -105,6 +110,8 @@ namespace Chess.Frontend
 
         private void Cell_Click(object sender, RoutedEventArgs e)
         {
+            if (NativeChess.GetGameStatus() == 2)
+                return;
             int index = (int)((Button)sender).Tag;
             int row = index / 8;
             int column = index % 8;
