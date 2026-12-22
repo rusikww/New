@@ -53,6 +53,17 @@ partial class Tests
 
         ResetGame();
         string initial = Board();
+        // ФИДЕ 5.2.3: для ничьей по соглашению оба должны сделать ход.
+        foreach (string moves in new[] { "", "e2e4" })
+        {
+            Start(moves);
+            OfferDraw();
+            RespondToDraw(1);
+            string label = moves == "" ? "до первого хода" : "после одного полухода";
+            Check("Ничья " + label + ": статус", "0", GetGameStatus().ToString());
+        }
+
+        Start("d2d4 d7d5");
         Check("Ответ без предложения", "0", RespondToDraw(1).ToString());
         Check("Предложение и отказ", "1, 0, 1, 0, 1",
             $"{OfferDraw()}, {OfferDraw()}, {RespondToDraw(0)}, {GetGameStatus()}, {Move("e2e4")}");
