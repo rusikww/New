@@ -11,7 +11,27 @@ namespace Chess.Frontend
         public MainWindow()
         {
             InitializeComponent();
-            Title = "Проверка C++: " + TestBackend();
+            if (TestBackend() != 42)
+                throw new InvalidOperationException("Ошибка подключения C++");
+        }
+
+        private void StartGame_Click(object sender, RoutedEventArgs e)
+        {
+            GameWindow game = new GameWindow();
+            Hide();
+            try
+            {
+                game.ShowDialog();
+            }
+            finally
+            {
+                Show();
+            }
+        }
+
+        private void Exit_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
     }
 }
