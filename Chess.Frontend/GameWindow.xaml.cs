@@ -13,6 +13,7 @@ namespace Chess.Frontend
         public GameWindow()
         {
             InitializeComponent();
+            NativeChess.ResetGame();
             CreateBoard();
         }
 
@@ -84,11 +85,21 @@ namespace Chess.Frontend
             {
                 for (int column = 0; column < 8; column++)
                 {
+                    int piece = NativeChess.GetPiece(row, column);
+                    cells[row, column].Content = PieceSymbol(piece);
+                    cells[row, column].ToolTip = null;
                     bool selected = row == selectedRow && column == selectedColumn;
                     cells[row, column].Background = selected ? Brushes.Gold :
                         (row + column) % 2 == 0 ? Brushes.Bisque : Brushes.Sienna;
                 }
             }
+        }
+
+        private static string PieceSymbol(int piece)
+        {
+            string[] white = { "", "♙", "♘", "♗", "♖", "♕", "♔" };
+            string[] black = { "", "♟", "♞", "♝", "♜", "♛", "♚" };
+            return piece >= 0 ? white[piece] : black[-piece];
         }
 
         private void Cell_Click(object sender, RoutedEventArgs e)
