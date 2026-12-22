@@ -105,8 +105,33 @@ namespace Chess.Frontend
         private void Cell_Click(object sender, RoutedEventArgs e)
         {
             int index = (int)((Button)sender).Tag;
-            selectedRow = index / 8;
-            selectedColumn = index % 8;
+            int row = index / 8;
+            int column = index % 8;
+            int piece = NativeChess.GetPiece(row, column);
+
+            if (selectedRow != -1)
+            {
+                if (row == selectedRow && column == selectedColumn)
+                {
+                    selectedRow = -1;
+                    selectedColumn = -1;
+                }
+                else if (NativeChess.MovePiece(selectedRow, selectedColumn, row, column) == 1)
+                {
+                    selectedRow = -1;
+                    selectedColumn = -1;
+                }
+                else if (piece != 0)
+                {
+                    selectedRow = row;
+                    selectedColumn = column;
+                }
+            }
+            else if (piece != 0)
+            {
+                selectedRow = row;
+                selectedColumn = column;
+            }
             RefreshBoard();
         }
     }
