@@ -18,5 +18,7 @@ namespace Chess.Frontend
         internal static extern int MovePiece(int r1, int c1, int r2, int c2);
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int GetTurn();
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int GetGameStatus();
     }
 }
