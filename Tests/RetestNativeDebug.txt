@@ -1,0 +1,75 @@
+Pawn | PASS
+Pawn three squares | PASS
+Rook | PASS
+Rook diagonal | PASS
+Knight jump | PASS
+Knight straight | PASS
+Bishop | PASS
+Bishop straight | PASS
+Queen | PASS
+Queen as knight | PASS
+King | PASS
+King two squares | PASS
+Blocked rook | PASS
+Blocked bishop | PASS
+Blocked queen | PASS
+Capture | PASS
+Empty diagonal | PASS
+Own piece | PASS
+White moves twice | PASS
+Black reply | PASS
+Empty source | PASS
+Same square | PASS
+Right edge | PASS
+Left edge | PASS
+Source outside | PASS
+Bottom edge | PASS
+Check | PASS
+Ignore check | PASS
+Escape check | PASS
+Check cleared | PASS
+Checkmate | PASS
+Move after mate | PASS
+Draw after mate | PASS
+Short castle | PASS
+Long castle | PASS
+Blocked castle | PASS
+Rook has moved | PASS
+Promotion knight | PASS
+Promotion bishop | PASS
+Promotion rook | PASS
+Promotion queen | PASS
+Promotion to king rejected | PASS
+En passant | PASS
+Expired en passant | PASS
+Draw before first move | PASS
+Draw after one move | PASS
+Response without offer | PASS
+Offer and decline | PASS
+Agreed draw | PASS
+Move after draw | PASS
+Reset after draw | PASS
+Reset after mate | PASS
+Draw button before moves | PASS
+Invalid move does not unlock draw | PASS
+Draw button after white move | PASS
+Draw button after black move | PASS
+Pending offer disables button | PASS
+Decline re-enables button | PASS
+Accepted draw disables button | PASS
+New game disables draw again | PASS
+Mate disables draw button | PASS
+PASS=61 FAIL=0
+Kings only | 4 | 4 | PASS
+Move after dead position | 0 | 0 | PASS
+King and knight | 4 | 4 | PASS
+King and bishop | 4 | 4 | PASS
+Same color bishops | 4 | 4 | PASS
+Opposite color bishops | 0 | 0 | PASS
+Stalemate a8 c6 b6 | 3 | 3 | PASS
+Capture king a7-a8 | 0 | 0 | PASS
+Black king still on a8 | -6 | -6 | PASS
+Pinned rook e2-f2 | 0 | 0 | PASS
+Castle in check | 0 | 0 | PASS
+Castle through check | 0 | 0 | PASS
+Castle into check | 0 | 0 | PASS
