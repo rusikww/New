@@ -93,7 +93,7 @@ namespace Chess.Frontend
                 TurnText.Text = "Ничья по соглашению";
             else
                 TurnText.Text = (status == 1 ? "Шах! Ход " : "Ход ") + player;
-            DrawButton.IsEnabled = status < 2;
+            DrawButton.IsEnabled = NativeChess.CanOfferDraw() == 1;
             for (int row = 0; row < 8; row++)
             {
                 for (int column = 0; column < 8; column++)
