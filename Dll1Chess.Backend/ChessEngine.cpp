@@ -16,6 +16,7 @@ struct Position
     bool castle[2][2]; // [color][0 = long, 1 = short]
     int enPassantRow;
     int enPassantColumn;
+    int openingMoves;
     bool drawOffered;
     bool agreedDraw;
 };
@@ -310,9 +311,15 @@ CHESS_API int GetGameStatus()
     return check ? 1 : 0;
 }
 
+// Draw by agreement requires at least one completed move from each player.
+CHESS_API int CanOfferDraw()
+{
+    return game.openingMoves >= 2 && GetGameStatus() < 2 && !game.drawOffered;
+}
+
 CHESS_API int OfferDraw()
 {
-    if (GetGameStatus() >= 2 || game.drawOffered)
+    if (!CanOfferDraw())
         return 0;
     game.drawOffered = true;
     return 1;
@@ -320,7 +327,7 @@ CHESS_API int OfferDraw()
 
 CHESS_API int RespondToDraw(int accepted)
 {
-    if (!game.drawOffered)
+    if (!game.drawOffered || game.openingMoves < 2 || GetGameStatus() >= 2)
         return 0;
     game.drawOffered = false;
     if (accepted != 0)
@@ -347,6 +354,8 @@ CHESS_API int MovePieceWithPromotion(int r1, int c1, int r2, int c2, int promoti
         promotion != Queen && promotion != Rook && promotion != Bishop && promotion != Knight)
         return 0;
     ApplyMove(game, r1, c1, r2, c2, promotion);
+    if (game.openingMoves < 2)
+        game.openingMoves++;
     game.drawOffered = false;
     game.turn = -game.turn;
     return 1;
