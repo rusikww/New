@@ -12,6 +12,7 @@ enum Piece { Empty, Pawn, Knight, Bishop, Rook, Queen, King };
 struct Position
 {
     int board[8][8];
+    int turn;
 };
 
 static Position game = {};
@@ -24,6 +25,7 @@ static bool Inside(int row, int column)
 CHESS_API void ResetGame()
 {
     game = {};
+    game.turn = 1;
     const int backRow[8] = { Rook, Knight, Bishop, Queen, King, Bishop, Knight, Rook };
     for (int column = 0; column < 8; column++)
     {
@@ -108,14 +110,21 @@ static bool CanMove(const Position& position, int r1, int c1, int r2, int c2)
 
 CHESS_API int CanMovePiece(int r1, int c1, int r2, int c2)
 {
-    return CanMove(game, r1, c1, r2, c2) ? 1 : 0;
+    return Inside(r1, c1) && Sign(game.board[r1][c1]) == game.turn &&
+        CanMove(game, r1, c1, r2, c2) ? 1 : 0;
 }
 
 CHESS_API int MovePiece(int r1, int c1, int r2, int c2)
 {
-    if (!CanMove(game, r1, c1, r2, c2))
+    if (!CanMovePiece(r1, c1, r2, c2))
         return 0;
     game.board[r2][c2] = game.board[r1][c1];
     game.board[r1][c1] = Empty;
+    game.turn = -game.turn;
     return 1;
+}
+
+CHESS_API int GetTurn()
+{
+    return game.turn;
 }
