@@ -1,6 +1,8 @@
 <Solution>
   <Configurations>
+    <Platform Name="Any CPU" />
     <Platform Name="x64" />
+    <Platform Name="x86" />
   </Configurations>
   <Project Path="Chess.Frontend/Chess.Frontend.csproj">
     <BuildDependency Project="Dll1Chess.Backend/Dll1Chess.Backend.vcxproj" />
