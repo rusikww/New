@@ -81,6 +81,7 @@ namespace Chess.Frontend
 
         private void RefreshBoard()
         {
+            TurnText.Text = NativeChess.GetTurn() == 1 ? "Ход белых" : "Ход чёрных";
             for (int row = 0; row < 8; row++)
             {
                 for (int column = 0; column < 8; column++)
@@ -108,6 +109,7 @@ namespace Chess.Frontend
             int row = index / 8;
             int column = index % 8;
             int piece = NativeChess.GetPiece(row, column);
+            bool ownPiece = Math.Sign(piece) == NativeChess.GetTurn();
 
             if (selectedRow != -1)
             {
@@ -121,13 +123,13 @@ namespace Chess.Frontend
                     selectedRow = -1;
                     selectedColumn = -1;
                 }
-                else if (piece != 0)
+                else if (ownPiece)
                 {
                     selectedRow = row;
                     selectedColumn = column;
                 }
             }
-            else if (piece != 0)
+            else if (ownPiece)
             {
                 selectedRow = row;
                 selectedColumn = column;
