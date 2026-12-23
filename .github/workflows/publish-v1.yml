@@ -1,0 +1,32 @@
+name: Publish ChessGame v1.0.0
+on:
+  push:
+    branches: [release/windows-v1]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify the existing Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/17671087150/zip" > ChessGame-Windows-x64.zip
+          echo 'ac4be7e063c3a59d8183a4054d4013ed1f7ff3fab0e6021386c02b4793eca3cc  ChessGame-Windows-x64.zip' | sha256sum -c -
+          unzip -t ChessGame-Windows-x64.zip
+      - name: Publish release and attach package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          if gh release view v1.0.0 --repo "$repo" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite it.'
+            exit 1
+          fi
+          gh release create v1.0.0 ChessGame-Windows-x64.zip --repo "$repo" --target b75151541f62699da453f2a3d0ea86b26fb225ec --title "ChessGame v1.0.0" --notes "Учебная игра в шахматы для двух игроков. Windows 10/11 x64. Распакуйте ZIP и запустите Chess.Frontend.exe, не удаляя Chess.Backend.dll. .NET устанавливать не требуется. Сборка Release и проверка запуска выполнены в GitHub Actions; полная партия в этом пакете вручную не проверена."
+          gh release view v1.0.0 --repo "$repo" --json url,tagName,assets
