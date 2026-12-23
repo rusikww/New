@@ -1,0 +1,44 @@
+name: Build ChessGame Windows x64
+on:
+  push:
+    branches: [build/windows-portable]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build native chess DLL (static MSVC runtime)
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'No MSVC x64 compiler' }
+          $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+          New-Item -ItemType Directory -Force -Path Dll1Chess.Backend\x64\Release | Out-Null
+          $build = 'call "' + $vcvars + '" && cl /nologo /std:c++20 /EHsc /O2 /MT /LD Dll1Chess.Backend\ChessEngine.cpp Dll1Chess.Backend\dllmain.cpp /link /OUT:Dll1Chess.Backend\x64\Release\Chess.Backend.dll'
+          cmd.exe /d /c $build
+          if ($LASTEXITCODE -ne 0) { throw 'Native build failed' }
+      - name: Publish WPF self-contained
+        shell: pwsh
+        run: |
+          dotnet publish Chess.Frontend/Chess.Frontend.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o "${{ github.workspace }}\portable"
+          if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+          Copy-Item Dll1Chess.Backend\x64\Release\Chess.Backend.dll portable\Chess.Backend.dll -Force
+          if (!(Test-Path portable\Chess.Frontend.exe)) { throw 'Missing executable' }
+          Get-ChildItem portable
+          $p = Start-Process -FilePath (Resolve-Path portable\Chess.Frontend.exe).Path -WorkingDirectory (Resolve-Path portable).Path -PassThru
+          Start-Sleep -Seconds 5
+          $p.Refresh()
+          if ($p.HasExited) { throw "Application exited immediately: $($p.ExitCode)" }
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChessGame-Windows-x64
+          path: portable/
+          if-no-files-found: error
