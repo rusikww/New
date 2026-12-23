@@ -26,6 +26,9 @@ namespace Chess.Frontend
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int MovePieceWithPromotion(int r1, int c1, int r2, int c2, int promotion);
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int CanOfferDraw();
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int OfferDraw();
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
